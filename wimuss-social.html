@@ -1,0 +1,656 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Wimuss Social - William Murray SS</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%); min-height: 100vh; }
+        .glass { background: rgba(255, 255, 255, 0.05); backdrop-filter: blur(16px); border: 1px solid rgba(255, 255, 255, 0.1); }
+        .btn-gradient { background: linear-gradient(135deg, #3b82f6 0%, #6366f1 100%); transition: all 0.3s ease; }
+        .btn-gradient:hover { transform: scale(1.02); }
+        .input-modern { background: rgba(255, 255, 255, 0.08); border: 1px solid rgba(255, 255, 255, 0.15); color: white; transition: all 0.3s ease; }
+        .input-modern:focus { outline: none; background: rgba(255, 255, 255, 0.1); border-color: #3b82f6; }
+        .hide { display: none !important; }
+        .nav-btn.active { background: linear-gradient(135deg, #3b82f6 0%, #6366f1 100%); }
+        .story-ring { background: linear-gradient(135deg, #f59e0b, #ec4899, #8b5cf6); padding: 2px; border-radius: 50%; }
+        .story-ring.viewed { background: #374151; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        .animate-in { animation: fadeIn 0.3s ease forwards; }
+    </style>
+</head>
+<body class="text-white">
+
+    <!-- LOGIN PAGE -->
+    <div id="loginPage" class="min-h-screen flex items-center justify-center p-4">
+        <div class="glass rounded-3xl p-10 w-full max-w-md animate-in">
+            <div class="text-center mb-10">
+                <div class="w-20 h-20 rounded-full bg-gradient-to-br from-blue-500 to-indigo-600 flex items-center justify-center font-bold text-3xl mx-auto mb-6">WM</div>
+                <h1 class="text-3xl font-bold mb-2">Wimuss Social</h1>
+                <p class="text-gray-400">William Murray Secondary School</p>
+                <div class="mt-4 flex items-center justify-center gap-2">
+                    <div class="w-2 h-2 bg-green-500 rounded-full animate-pulse"></div>
+                    <span class="text-green-400 text-sm">System Online</span>
+                </div>
+            </div>
+            
+            <form id="loginForm" class="space-y-5">
+                <div>
+                    <label class="block text-sm text-gray-400 mb-2">Username</label>
+                    <input type="text" id="loginUsername" class="input-modern w-full px-5 py-4 rounded-xl" required>
+                </div>
+                <div>
+                    <label class="block text-sm text-gray-400 mb-2">Password</label>
+                    <input type="password" id="loginPassword" class="input-modern w-full px-5 py-4 rounded-xl" required>
+                </div>
+                <button type="submit" class="btn-gradient w-full py-4 rounded-xl font-semibold text-lg">Sign In</button>
+                <div class="text-center pt-3">
+                    <button type="button" id="forgotBtn" class="text-blue-400 hover:underline text-sm">Forgot Password?</button>
+                </div>
+                <div class="text-center pt-3 border-t border-gray-700 mt-5">
+                    <a href="#" onclick="showAdmin()" class="text-gray-400 text-sm">Admin Login →</a>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- PASSWORD CHANGE MODAL -->
+    <div id="passwordModal" class="fixed inset-0 bg-black bg-opacity-70 z-50 flex items-center justify-center p-4 hide">
+        <div class="glass rounded-2xl p-8 w-full max-w-md animate-in">
+            <h2 class="text-xl font-bold mb-6 text-center">⚠️ Change Your Password</h2>
+            <p class="text-gray-400 mb-6 text-center">This is your first login. You must set a new password before proceeding.</p>
+            <form id="passwordForm" class="space-y-4">
+                <div><label class="block text-sm text-gray-400 mb-2">Default Password (1234)</label>
+                    <input type="password" id="currentPassword" class="input-modern w-full px-4 py-3 rounded-xl" required>
+                </div>
+                <div><label class="block text-sm text-gray-400 mb-2">New Password</label>
+                    <input type="password" id="newPassword" class="input-modern w-full px-4 py-3 rounded-xl" minlength="6" required>
+                </div>
+                <div><label class="block text-sm text-gray-400 mb-2">Confirm New Password</label>
+                    <input type="password" id="confirmPassword" class="input-modern w-full px-4 py-3 rounded-xl" minlength="6" required>
+                </div>
+                <button type="submit" class="btn-gradient w-full py-3 rounded-xl font-semibold">Update Password & Continue</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- ADMIN PANEL -->
+    <div id="adminPage" class="min-h-screen p-4 hide">
+        <div class="max-w-4xl mx-auto">
+            <div class="glass rounded-2xl p-6 mb-6 flex justify-between items-center">
+                <h1 class="text-2xl font-bold">⚙️ Admin Panel</h1>
+                <button onclick="logoutAdmin()" class="bg-red-500 px-6 py-2 rounded-xl">Logout</button>
+            </div>
+            
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                <!-- Register Student -->
+                <div class="glass rounded-2xl p-6">
+                    <h3 class="text-xl font-bold mb-4">📝 Register New Student</h3>
+                    <form id="registerForm" class="space-y-4">
+                        <div><label class="block text-sm text-gray-400 mb-2">Full Name</label>
+                            <input type="text" id="fullName" class="input-modern w-full px-4 py-3 rounded-xl" required>
+                        </div>
+                        <div><label class="block text-sm text-gray-400 mb-2">Year Started</label>
+                            <input type="number" id="yearStarted" class="input-modern w-full px-4 py-3 rounded-xl" required>
+                        </div>
+                        <button type="submit" class="btn-gradient w-full py-3 rounded-xl font-semibold">Register Student</button>
+                        <div class="text-center text-gray-400 text-sm mt-3">
+                            Generated Username: <span id="generatedUser" class="text-blue-400 font-bold">-</span>
+                            <br>Default Password: <span class="text-green-400">1234</span>
+                        </div>
+                    </form>
+                </div>
+                
+                <!-- Password Reset Requests -->
+                <div class="glass rounded-2xl p-6">
+                    <h3 class="text-xl font-bold mb-4">🔑 Password Reset Requests</h3>
+                    <div id="resetRequests" class="space-y-3">
+                        <p class="text-gray-400 text-center py-8">No reset requests</p>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="glass rounded-2xl p-6 mt-6">
+                <h3 class="text-xl font-bold mb-4">👥 All Registered Students</h3>
+                <div id="studentsList" class="space-y-3"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MAIN APP -->
+    <div id="appPage" class="hide">
+        <!-- Header -->
+        <div class="sticky top-0 z-40 glass px-6 py-4 flex items-center justify-between">
+            <div class="flex items-center gap-4">
+                <div class="w-10 h-10 rounded-full bg-gradient-to-br from-blue-500 to-indigo-600 flex items-center justify-center font-bold">WM</div>
+                <h1 class="font-bold text-xl">Wimuss</h1>
+            </div>
+            <div class="flex items-center gap-4">
+                <span id="currentUserName" class="text-sm text-gray-400"></span>
+                <button onclick="logoutUser()" class="bg-red-500 px-4 py-2 rounded-lg text-sm">Logout</button>
+            </div>
+        </div>
+
+        <!-- Navigation -->
+        <div class="sticky top-[72px] z-30 glass m-4 rounded-2xl p-2 flex justify-around">
+            <button onclick="showSection('home')" class="nav-btn active px-6 py-3 rounded-xl font-medium transition">🏠 Home</button>
+            <button onclick="showSection('broadcast')" class="nav-btn px-6 py-3 rounded-xl font-medium transition">📺 Broadcast Spot</button>
+            <button onclick="showSection('chat')" class="nav-btn px-6 py-3 rounded-xl font-medium transition">💬 Chat</button>
+        </div>
+
+        <div class="p-4 max-w-2xl mx-auto">
+            
+            <!-- HOME FEED SECTION -->
+            <div id="homeSection">
+                <!-- Create Post -->
+                <div class="glass rounded-2xl p-5 mb-6">
+                    <textarea id="postInput" class="input-modern w-full p-4 rounded-xl resize-none h-24" placeholder="What's on your mind?"></textarea>
+                    <div class="flex justify-between mt-4">
+                        <span class="text-gray-400 text-sm">Share with your school</span>
+                        <button onclick="createPost()" class="btn-gradient px-6 py-2 rounded-xl">Post</button>
+                    </div>
+                </div>
+
+                <!-- Posts Feed -->
+                <div id="postsFeed" class="space-y-6">
+                    <!-- Posts will load here -->
+                </div>
+            </div>
+
+            <!-- BROADCAST SPOT (STORIES) -->
+            <div id="broadcastSection" class="hide">
+                <h3 class="text-xl font-bold mb-4">📺 Broadcast Spot</h3>
+                
+                <!-- Create Story -->
+                <div class="glass rounded-2xl p-5 mb-6">
+                    <textarea id="storyInput" class="input-modern w-full p-4 rounded-xl resize-none h-20" placeholder="Share a story..."></textarea>
+                    <div class="flex justify-between mt-4">
+                        <span class="text-gray-400 text-sm">Stories disappear after 24 hours</span>
+                        <button onclick="createStory()" class="btn-gradient px-6 py-2 rounded-xl">Broadcast</button>
+                    </div>
+                </div>
+
+                <!-- Stories -->
+                <div class="flex gap-4 overflow-x-auto pb-4 mb-6" id="storiesRow">
+                    <!-- Stories here -->
+                </div>
+
+                <div id="storiesFeed" class="space-y-4">
+                    <!-- Full stories list -->
+                </div>
+            </div>
+
+            <!-- CHAT SECTION -->
+            <div id="chatSection" class="hide h-[calc(100vh-220px)] flex flex-col">
+                <h3 class="text-xl font-bold mb-4">💬 Live Chat</h3>
+                
+                <div id="chatMessages" class="flex-1 overflow-y-auto space-y-4 p-4 glass rounded-2xl">
+                    <!-- Messages here -->
+                </div>
+                
+                <div class="mt-4">
+                    <form id="chatForm" class="flex gap-4">
+                        <input type="text" id="messageInput" placeholder="Type your message here..." 
+                            class="input-modern flex-1 px-6 py-4 rounded-2xl" autocomplete="off">
+                        <button type="submit" class="btn-gradient px-8 py-4 rounded-2xl font-semibold">Send</button>
+                    </form>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <script>
+        // Initialize storage
+        function initStorage() {
+            if(!localStorage.getItem('wimuss_users')) localStorage.setItem('wimuss_users', JSON.stringify([]));
+            if(!localStorage.getItem('wimuss_messages')) localStorage.setItem('wimuss_messages', JSON.stringify([]));
+            if(!localStorage.getItem('wimuss_resets')) localStorage.setItem('wimuss_resets', JSON.stringify([]));
+            if(!localStorage.getItem('wimuss_posts')) localStorage.setItem('wimuss_posts', JSON.stringify([]));
+            if(!localStorage.getItem('wimuss_stories')) localStorage.setItem('wimuss_stories', JSON.stringify([]));
+            if(!localStorage.getItem('wimuss_admin')) localStorage.setItem('wimuss_admin', JSON.stringify({password: 'admin123'}));
+        }
+        initStorage();
+
+        let currentUser = null;
+        let tempUser = null;
+
+        // Generate unique username
+        function generateUsername(name, year) {
+            const users = JSON.parse(localStorage.getItem('wimuss_users'));
+            const base = name.toLowerCase().replace(/\s/g, '').substring(0,6);
+            let username = year + base;
+            let count = 1;
+            while(users.some(u => u.username === username)) {
+                username = year + base + count;
+                count++;
+            }
+            return username;
+        }
+
+        // Page switching
+        function showAdmin() { 
+            const pass = prompt('Enter Admin Password:');
+            const admin = JSON.parse(localStorage.getItem('wimuss_admin'));
+            if(pass === admin.password) {
+                document.getElementById('loginPage').classList.add('hide');
+                document.getElementById('adminPage').classList.remove('hide');
+                loadAdminData();
+            } else alert('Wrong password');
+        }
+        
+        function showLogin() {
+            document.getElementById('adminPage').classList.add('hide');
+            document.getElementById('appPage').classList.add('hide');
+            document.getElementById('loginPage').classList.remove('hide');
+        }
+
+        function showApp() {
+            document.getElementById('loginPage').classList.add('hide');
+            document.getElementById('appPage').classList.remove('hide');
+            document.getElementById('currentUserName').textContent = currentUser.name;
+            loadPosts();
+            loadChat();
+            loadStories();
+        }
+
+        // Section switching
+        function showSection(section) {
+            document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+            event.target.classList.add('active');
+            
+            document.getElementById('homeSection').classList.add('hide');
+            document.getElementById('broadcastSection').classList.add('hide');
+            document.getElementById('chatSection').classList.add('hide');
+            
+            document.getElementById(section+'Section').classList.remove('hide');
+            
+            if(section === 'home') loadPosts();
+            if(section === 'broadcast') loadStories();
+            if(section === 'chat') loadChat();
+        }
+
+        // Login
+        document.getElementById('loginForm').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const username = document.getElementById('loginUsername').value.trim();
+            const password = document.getElementById('loginPassword').value.trim();
+            const users = JSON.parse(localStorage.getItem('wimuss_users'));
+            const user = users.find(u => u.username === username);
+            
+            if(!user) return alert('Username not found');
+            
+            if(password === '1234' && user.password === '1234') {
+                tempUser = username;
+                document.getElementById('passwordModal').classList.remove('hide');
+                return;
+            }
+            
+            if(user.password !== password) return alert('Wrong password');
+            
+            currentUser = user;
+            localStorage.setItem('current_wimuss', username);
+            showApp();
+        });
+
+        // Password change
+        document.getElementById('passwordForm').addEventListener('submit', (e) => {
+            e.preventDefault();
+            if(document.getElementById('currentPassword').value !== '1234') return alert('Default password is 1234');
+            
+            const newPass = document.getElementById('newPassword').value;
+            const confirmPass = document.getElementById('confirmPassword').value;
+            
+            if(newPass !== confirmPass) return alert('Passwords do not match');
+            if(newPass.length < 6) return alert('Password must be at least 6 characters');
+            
+            const users = JSON.parse(localStorage.getItem('wimuss_users'));
+            const idx = users.findIndex(u => u.username === tempUser);
+            users[idx].password = newPass;
+            users[idx].changed = true;
+            localStorage.setItem('wimuss_users', JSON.stringify(users));
+            
+            document.getElementById('passwordModal').classList.add('hide');
+            currentUser = users[idx];
+            localStorage.setItem('current_wimuss', tempUser);
+            alert('✅ Password updated! Welcome to Wimuss');
+            showApp();
+        });
+
+        // Forgot password
+        document.getElementById('forgotBtn').addEventListener('click', () => {
+            const username = document.getElementById('loginUsername').value.trim();
+            if(!username) return alert('Enter your username first');
+            const users = JSON.parse(localStorage.getItem('wimuss_users'));
+            if(!users.find(u => u.username === username)) return alert('Username not found');
+            
+            const resets = JSON.parse(localStorage.getItem('wimuss_resets'));
+            if(!resets.includes(username)) {
+                resets.push(username);
+                localStorage.setItem('wimuss_resets', JSON.stringify(resets));
+            }
+            alert('✅ Password reset request sent. Admin will reset your password.');
+        });
+
+        // Register student
+        document.getElementById('registerForm').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const name = document.getElementById('fullName').value.trim();
+            const year = document.getElementById('yearStarted').value;
+            const username = generateUsername(name, year);
+            
+            const users = JSON.parse(localStorage.getItem('wimuss_users'));
+            users.push({
+                id: Date.now(),
+                name: name,
+                year: year,
+                username: username,
+                password: '1234',
+                changed: false
+            });
+            localStorage.setItem('wimuss_users', JSON.stringify(users));
+            
+            alert(`✅ Student Registered!\n\nUsername: ${username}\nDefault Password: 1234`);
+            document.getElementById('registerForm').reset();
+            document.getElementById('generatedUser').textContent = '-';
+            loadAdminData();
+        });
+
+        ['fullName', 'yearStarted'].forEach(id => {
+            document.getElementById(id).addEventListener('input', () => {
+                const name = document.getElementById('fullName').value;
+                const year = document.getElementById('yearStarted').value;
+                if(name && year) {
+                    document.getElementById('generatedUser').textContent = generateUsername(name, year);
+                }
+            });
+        });
+
+        function loadAdminData() {
+            const users = JSON.parse(localStorage.getItem('wimuss_users'));
+            const resets = JSON.parse(localStorage.getItem('wimuss_resets'));
+            
+            document.getElementById('studentsList').innerHTML = users.length === 0 ? 
+                '<p class="text-gray-400 text-center py-4">No students registered</p>' :
+                users.map(u => `
+                    <div class="flex justify-between items-center p-4 bg-white bg-opacity-5 rounded-xl">
+                        <div>
+                            <p class="font-semibold">${u.name}</p>
+                            <p class="text-sm text-gray-400">${u.username} | ${u.year}</p>
+                        </div>
+                        <span class="text-xs px-3 py-1 rounded-full ${u.changed ? 'bg-green-500 text-white' : 'bg-yellow-500 text-black'}">
+                            ${u.changed ? 'ACTIVE' : 'DEFAULT PASSWORD'}
+                        </span>
+                    </div>
+                `).join('');
+            
+            document.getElementById('resetRequests').innerHTML = resets.length === 0 ?
+                '<p class="text-gray-400 text-center py-4">No reset requests</p>' :
+                resets.map(username => {
+                    const user = users.find(u => u.username === username);
+                    return `
+                        <div class="flex justify-between items-center p-4 bg-yellow-500 bg-opacity-20 rounded-xl">
+                            <div>
+                                <p class="font-semibold">${user ? user.name : username}</p>
+                                <p class="text-sm text-gray-400">${username}</p>
+                            </div>
+                            <button onclick="resetPassword('${username}')" class="bg-blue-500 px-4 py-2 rounded-lg text-sm">Reset Password</button>
+                        </div>
+                    `;
+                }).join('');
+        }
+
+        window.resetPassword = function(username) {
+            const users = JSON.parse(localStorage.getItem('wimuss_users'));
+            const idx = users.findIndex(u => u.username === username);
+            users[idx].password = '1234';
+            users[idx].changed = false;
+            localStorage.setItem('wimuss_users', JSON.stringify(users));
+            
+            const resets = JSON.parse(localStorage.getItem('wimuss_resets'));
+            const reqIdx = resets.indexOf(username);
+            if(reqIdx > -1) resets.splice(reqIdx, 1);
+            localStorage.setItem('wimuss_resets', JSON.stringify(resets));
+            
+            alert(`✅ Password reset for ${username}\nNew password: 1234`);
+            loadAdminData();
+        }
+
+        function logoutAdmin() { showLogin(); }
+
+        // ============= SOCIAL FEATURES =============
+
+        // Posts System
+        function createPost() {
+            const text = document.getElementById('postInput').value.trim();
+            if(!text) return;
+            
+            const posts = JSON.parse(localStorage.getItem('wimuss_posts'));
+            posts.unshift({
+                id: Date.now(),
+                user: currentUser.username,
+                name: currentUser.name,
+                text: text,
+                likes: [],
+                comments: [],
+                shares: 0,
+                time: new Date().toISOString()
+            });
+            localStorage.setItem('wimuss_posts', JSON.stringify(posts));
+            document.getElementById('postInput').value = '';
+            loadPosts();
+        }
+
+        function loadPosts() {
+            const posts = JSON.parse(localStorage.getItem('wimuss_posts'));
+            document.getElementById('postsFeed').innerHTML = posts.map((post, i) => {
+                const liked = post.likes.includes(currentUser.username);
+                return `
+                    <div class="glass rounded-2xl p-5 animate-in" style="animation-delay: ${i*0.05}s">
+                        <div class="flex items-center gap-3 mb-4">
+                            <div class="w-10 h-10 rounded-full bg-gradient-to-br from-blue-500 to-indigo-600 flex items-center justify-center font-bold">${post.name.charAt(0)}</div>
+                            <div>
+                                <p class="font-semibold">${post.name}</p>
+                                <p class="text-xs text-gray-400">${new Date(post.time).toLocaleString()}</p>
+                            </div>
+                        </div>
+                        <p class="text-lg mb-4">${post.text}</p>
+                        <div class="flex gap-6 pt-4 border-t border-gray-700">
+                            <button onclick="likePost(${post.id})" class="flex items-center gap-2 ${liked ? 'text-blue-400' : 'text-gray-400'}">
+                                ${liked ? '❤️' : '🤍'} ${post.likes.length} Likes
+                            </button>
+                            <button onclick="toggleComments(${post.id})" class="flex items-center gap-2 text-gray-400">
+                                💬 ${post.comments.length} Comments
+                            </button>
+                            <button onclick="sharePost(${post.id})" class="flex items-center gap-2 text-gray-400">
+                                ↗️ ${post.shares} Shares
+                            </button>
+                        </div>
+                        <div id="comments-${post.id}" class="hide mt-4 space-y-3 pt-4 border-t border-gray-700">
+                            ${post.comments.map(c => `
+                                <div class="bg-white bg-opacity-5 p-3 rounded-xl">
+                                    <p class="font-semibold text-sm">${c.name}</p>
+                                    <p class="text-sm">${c.text}</p>
+                                </div>
+                            `).join('')}
+                            <div class="flex gap-2">
+                                <input type="text" id="comment-input-${post.id}" class="input-modern flex-1 px-3 py-2 rounded-xl text-sm" placeholder="Write comment...">
+                                <button onclick="addComment(${post.id})" class="bg-blue-500 px-4 py-2 rounded-xl text-sm">Post</button>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        window.likePost = function(id) {
+            const posts = JSON.parse(localStorage.getItem('wimuss_posts'));
+            const idx = posts.findIndex(p => p.id === id);
+            
+            if(posts[idx].likes.includes(currentUser.username)) {
+                posts[idx].likes = posts[idx].likes.filter(u => u !== currentUser.username);
+            } else {
+                posts[idx].likes.push(currentUser.username);
+            }
+            
+            localStorage.setItem('wimuss_posts', JSON.stringify(posts));
+            loadPosts();
+        }
+
+        window.toggleComments = function(id) {
+            document.getElementById('comments-'+id).classList.toggle('hide');
+        }
+
+        window.addComment = function(id) {
+            const input = document.getElementById('comment-input-'+id);
+            const text = input.value.trim();
+            if(!text) return;
+            
+            const posts = JSON.parse(localStorage.getItem('wimuss_posts'));
+            const idx = posts.findIndex(p => p.id === id);
+            posts[idx].comments.push({
+                name: currentUser.name,
+                text: text
+            });
+            localStorage.setItem('wimuss_posts', JSON.stringify(posts));
+            loadPosts();
+        }
+
+        window.sharePost = function(id) {
+            const posts = JSON.parse(localStorage.getItem('wimuss_posts'));
+            const idx = posts.findIndex(p => p.id === id);
+            posts[idx].shares++;
+            localStorage.setItem('wimuss_posts', JSON.stringify(posts));
+            loadPosts();
+            alert('✅ Post shared!');
+        }
+
+        // Stories / Broadcast System
+        function createStory() {
+            const text = document.getElementById('storyInput').value.trim();
+            if(!text) return;
+            
+            const stories = JSON.parse(localStorage.getItem('wimuss_stories'));
+            stories.unshift({
+                id: Date.now(),
+                user: currentUser.username,
+                name: currentUser.name,
+                text: text,
+                viewers: [],
+                time: new Date().toISOString()
+            });
+            localStorage.setItem('wimuss_stories', JSON.stringify(stories));
+            document.getElementById('storyInput').value = '';
+            loadStories();
+        }
+
+        function loadStories() {
+            const stories = JSON.parse(localStorage.getItem('wimuss_stories'));
+            const activeStories = stories.filter(s => new Date() - new Date(s.time) < 86400000);
+            
+            document.getElementById('storiesRow').innerHTML = activeStories.map((s, i) => {
+                const viewed = s.viewers.includes(currentUser.username);
+                return `
+                    <div onclick="viewStory(${s.id})" class="flex flex-col items-center cursor-pointer min-w-[80px]">
+                        <div class="story-ring ${viewed ? 'viewed' : ''}">
+                            <div class="w-14 h-14 rounded-full bg-slate-700 flex items-center justify-center font-bold text-xl">${s.name.charAt(0)}</div>
+                        </div>
+                        <p class="text-xs mt-2 text-center">${s.name.split(' ')[0]}</p>
+                    </div>
+                `;
+            }).join('');
+
+            document.getElementById('storiesFeed').innerHTML = activeStories.map((s, i) => {
+                const viewed = s.viewers.includes(currentUser.username);
+                return `
+                    <div class="glass rounded-2xl p-5 animate-in">
+                        <div class="flex items-center justify-between mb-3">
+                            <div class="flex items-center gap-3">
+                                <div class="w-10 h-10 rounded-full bg-gradient-to-br from-blue-500 to-indigo-600 flex items-center justify-center font-bold">${s.name.charAt(0)}</div>
+                                <div>
+                                    <p class="font-semibold">${s.name}</p>
+                                    <p class="text-xs text-gray-400">${new Date(s.time).toLocaleTimeString()}</p>
+                                </div>
+                            </div>
+                            <span class="text-xs ${viewed ? 'text-green-400' : 'text-yellow-400'}">${viewed ? '✓ Viewed' : '◉ New'}</span>
+                        </div>
+                        <p class="text-lg">${s.text}</p>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        window.viewStory = function(id) {
+            const stories = JSON.parse(localStorage.getItem('wimuss_stories'));
+            const idx = stories.findIndex(s => s.id === id);
+            if(!stories[idx].viewers.includes(currentUser.username)) {
+                stories[idx].viewers.push(currentUser.username);
+                localStorage.setItem('wimuss_stories', JSON.stringify(stories));
+            }
+            loadStories();
+        }
+
+        // Chat system
+        function loadChat() {
+            const messages = JSON.parse(localStorage.getItem('wimuss_messages'));
+            const container = document.getElementById('chatMessages');
+            container.innerHTML = messages.map((msg, i) => {
+                const isOwn = msg.user === currentUser.username;
+                return `
+                    <div class="animate-in flex flex-col max-w-[70%] ${isOwn ? 'ml-auto' : ''}" style="animation-delay: ${i*0.03}s">
+                        <span class="text-xs text-gray-400 mb-1 ${isOwn ? 'text-right' : ''}">${msg.name}</span>
+                        <div class="px-5 py-3 rounded-xl ${isOwn ? 'bg-blue-500' : 'bg-white bg-opacity-10'}">
+                            ${msg.text}
+                            <span class="block text-right text-xs mt-1 opacity-50">${msg.time}</span>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+            container.scrollTop = container.scrollHeight;
+        }
+
+        document.getElementById('chatForm').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const text = document.getElementById('messageInput').value.trim();
+            if(!text) return;
+            
+            const messages = JSON.parse(localStorage.getItem('wimuss_messages'));
+            messages.push({
+                user: currentUser.username,
+                name: currentUser.name,
+                text: text,
+                time: new Date().toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'})
+            });
+            localStorage.setItem('wimuss_messages', JSON.stringify(messages));
+            document.getElementById('messageInput').value = '';
+            loadChat();
+        });
+
+        function logoutUser() {
+            currentUser = null;
+            localStorage.removeItem('current_wimuss');
+            showLogin();
+        }
+
+        // Auto refresh
+        setInterval(() => {
+            if(!document.getElementById('chatSection').classList.contains('hide')) loadChat();
+            if(!document.getElementById('homeSection').classList.contains('hide')) loadPosts();
+        }, 2000);
+
+        // Auto login check
+        const savedUser = localStorage.getItem('current_wimuss');
+        if(savedUser) {
+            const users = JSON.parse(localStorage.getItem('wimuss_users'));
+            const u = users.find(x => x.username === savedUser);
+            if(u) {
+                currentUser = u;
+                showApp();
+            }
+        }
+    </script>
+
+</body>
+</html>
